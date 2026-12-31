@@ -222,17 +222,35 @@ let tt;const toast=(a,b='')=>{const e=$('toast');e.textContent=a;if(b){const s=d
 let best=0;try{best=+localStorage.getItem('dryrun.best')||0}catch{}
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const showBest=()=>{$('best').textContent='SERVPRO Team Fox'+(best?'. Best score '+fmt(best):'')};
+// ---- leaderboard: top 10, kept in this browser --------------------------
+const LB='dryrun.board';let board=[],mine=null,pending=null;
+try{const a=JSON.parse(localStorage.getItem(LB));if(Array.isArray(a))board=a.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)).slice(0,10)}catch{}
+const cleanName=s=>s.replace(/\s+/g,' ').trim().slice(0,14);
+const ranks=s=>s>0&&(board.length<10||s>board[board.length-1].s);
+function drawBoard(){for(const i of['lb1','lb2']){const o=$(i);o.textContent='';
+  if(!board.length&&i==='lb1'){const l=document.createElement('li');l.className='none';l.textContent='No scores yet. Be the first.';o.append(l)}
+  board.forEach((r,k)=>{const l=document.createElement('li');if(r===mine)l.className='me';for(const t of[k+1,r.n,fmt(r.s)]){const e=document.createElement('span');e.textContent=t;l.append(e)}o.append(l)})}}
+function saveName(){const n=cleanName($('nm').value);if(!pending||!n)return false;
+  // read again first, so a second open tab isn't overwritten
+  try{const a=JSON.parse(localStorage.getItem(LB));if(Array.isArray(a))board=a.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s))}catch{}
+  mine={n,s:pending.s,job:pending.job};pending=null;board.push(mine);board.sort((a,b)=>b.s-a.s);board=board.slice(0,10);
+  try{localStorage.setItem(LB,JSON.stringify(board));localStorage.setItem('dryrun.name',n)}catch{}
+  $('nf').hidden=true;drawBoard();return true}
+function askName(){const s=Math.round(G.score);mine=null;pending=ranks(s)?{s,job:G.job}:null;$('nf').hidden=!pending;
+  if(pending)try{$('nm').value=localStorage.getItem('dryrun.name')||$('nm').value}catch{}drawBoard()}
 function clearWater(){h.fill(0);damp.fill(0);id.fill(0);sp.fill(1);G.bands=[];G.queue=null}
-const ui=m=>{G.mode=m;$('start').hidden=m!=='demo';$('paused').hidden=m!=='pause';$('over').hidden=m!=='over';$('hud').hidden=m==='demo';for(const i of['pa','pb'])$(i).hidden=m!=='play'};
+const ui=m=>{G.mode=m;$('start').hidden=m!=='demo';$('paused').hidden=m!=='pause';$('over').hidden=m!=='over';$('board').hidden=true;$('hud').hidden=m==='demo';for(const i of['pa','pb'])$(i).hidden=m!=='play'};
 function begin(o){clearWater();Object.assign(G,{score:0,gal:0,job:1,dmg:0,combo:0,cleared:0,air:0,wide:0,airT:0,wideT:0,t:0,next:.9,count:0,cat:0,tx:0,ty:-.4,slow:1},o);lastHit=-9;pops.length=0;}
 function start(){audio();begin();ui('play');toast('Job 1',CATS[0][0])}
 function end(){G.dmg=1;const nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem('dryrun.best',Math.round(best))}catch{}}
   $('ot').textContent=nb?'New best score':'The hardwood is soaked';$('os').textContent=fmt(G.score);$('og').textContent=G.gal.toFixed(1);$('ob').textContent=G.cleared;
-  $('best2').textContent='Reached job '+G.job+'. Best score '+fmt(best);showBest();ui('over');[330,262,196].forEach((f,i)=>tone(f,i*.16,.4,.15))}
+  $('best2').textContent='Reached job '+G.job+'. Best score '+fmt(best);showBest();askName();ui('over');[330,262,196].forEach((f,i)=>tone(f,i*.16,.4,.15))}
 const pause=()=>{if(G.mode==='play')ui('pause')},resume=()=>{audio();if(G.mode==='pause')ui('play')};
 const useAir=()=>{if(G.mode==='play'&&G.air>=1){G.air=0;G.airT=TUNE.airTime;toast('Air mover on','The water slows right down');chime([392,523])}};
 const useWide=()=>{if(G.mode==='play'&&G.wide>=1){G.wide=0;G.wideT=TUNE.wideTime;toast('Wide wand','Double the pass');chime([440,587])}};
-$('play').onclick=start;$('again').onclick=start;$('resume').onclick=resume;$('pause').onclick=()=>G.mode==='pause'?resume():pause();
+$('play').onclick=start;$('again').onclick=()=>{saveName();$('nm').blur();start()};
+$('nf').onsubmit=e=>{e.preventDefault();if(saveName())$('nm').blur();else $('nm').focus()};
+$('showlb').onclick=()=>{drawBoard();$('start').hidden=true;$('board').hidden=false};$('lbback').onclick=()=>ui('demo');$('resume').onclick=resume;$('pause').onclick=()=>G.mode==='pause'?resume():pause();
 for(const[i,f]of[['pa',useAir],['pb',useWide]])$(i).addEventListener('pointerdown',e=>{e.stopPropagation();f()});
 const drawMute=()=>$('mw').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 6.500q4 5.500 0 11');drawMute();
 $('mute').onclick=()=>{muted=!muted;drawMute();if(au)au.m.gain.value=muted?0:1;try{localStorage.setItem('dryrun.mute',muted?'1':'0')}catch{}};
@@ -242,9 +260,9 @@ let pid=null;
 fx.addEventListener('pointerdown',e=>{if(pid!==null&&e.pointerType!=='mouse')return;pid=e.pointerId;try{fx.setPointerCapture(pid)}catch{}aim(e)});
 fx.addEventListener('pointermove',e=>{if(e.pointerId===pid||e.pointerType==='mouse')aim(e)});
 for(const n of['pointerup','pointercancel'])fx.addEventListener(n,e=>{if(e.pointerId===pid)pid=null});
-stage.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+stage.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest?.('.card'))e.preventDefault()},{passive:false});
 const keys=new Set,KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(k){keys.add(k);e.preventDefault()}else if(e.key==='1')useAir();else if(e.key==='2')useWide();else if(e.key==='p'||e.key==='Escape')G.mode==='pause'?resume():pause()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=KM[e.key];if(k){keys.add(k);e.preventDefault()}else if(e.key==='1')useAir();else if(e.key==='2')useWide();else if(e.key==='p'||e.key==='Escape')G.mode==='pause'?resume():pause()});
 addEventListener('keyup',e=>keys.delete(KM[e.key]));addEventListener('blur',()=>keys.clear());
 function hudTick(){
   $('score').textContent=fmt(G.score);$('combo').textContent=G.combo?'x'+mult().toFixed(2).replace(/0$/,''):'';

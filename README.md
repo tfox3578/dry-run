@@ -16,6 +16,8 @@ Open `index.html` in any modern browser. No install or server needed. Keep `inde
 - Every 8 bands is a new job with faster water. Gray water starts at job 4, black water at job 7.
 - The game ends when the floor damage bar fills.
 
+- The top 10 scores are saved with player names in the browser of the device they were played on. They are not shared between devices.
+
 ## Change it
 
 - Speed, spacing, suction and damage limits are in `TUNE` at the top of `game.js`.

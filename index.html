@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Dry Run</title>
-<meta name="claude:search" content="Dry Run is a touch arcade game in the falling-block tradition. Bands of water, some narrow and some wide, run down a realistic carpet seen from above, and the player drags a green water extraction wand to pull them up before they reach the hardwood at the bottom. Green and orange restoration-company styling, with an air mover and a wide wand as power-ups, rising levels, score and best score.">
+<meta name="claude:search" content="Dry Run is a touch arcade game in the falling-block tradition. Bands of water, some narrow and some wide, run down a realistic carpet seen from above, and the player drags a green water extraction wand to pull them up before they reach the hardwood at the bottom. Green and orange restoration-company styling, with an air mover and a wide wand as power-ups, rising levels and a top 10 leaderboard where players enter their name.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#00421f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -39,6 +39,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card h2{font-size:42px}
 .card p{margin:8px 0 14px;font-size:19px;max-width:34em}
 .go{display:block;width:100%;min-height:58px;border-radius:8px;background:var(--or);color:#231000;font:italic 800 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.card{max-height:100%;overflow-y:auto;touch-action:pan-y}
+.alt{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:8px;background:var(--dk);font-size:19px}
+#nf{margin:0 0 14px}#nf label{display:block;font-size:19px;margin-bottom:6px}#nf div{display:flex;gap:8px}
+#nm{flex:1;min-width:0;height:50px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#12261a;font:700 22px "Barlow Condensed","Arial Narrow",sans-serif;user-select:text;-webkit-user-select:text}
+#nm:focus{outline:3px solid var(--or);outline-offset:2px}#nf button{width:88px;border-radius:8px;background:var(--dk);font-size:20px}
+.lb{list-style:none;margin:10px 0 16px;padding:0;font-size:19px;font-variant-numeric:tabular-nums}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:4px 8px;border-radius:4px}
+.lb li:nth-child(odd){background:#00421f66}.lb li.me{background:var(--or);color:#231000}
+.lb span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .none{display:block}
 .go:active{transform:translateY(2px)}
 .co{margin:12px 0 0!important;font-size:16px!important;color:#d5f0df}
 dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}dt{font-size:15px;color:#d5f0df}dd{margin:0;font:italic 800 32px/1 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -61,16 +71,21 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}d
     <h1>Dry Run</h1>
     <p>Water is coming across the carpet. Drag the green wand over it and extract every band before it reaches the hardwood.</p>
     <button class="go" id="play">Start extracting</button>
+    <button class="alt" id="showlb">Leaderboard</button>
     <p class="co" id="best">SERVPRO Team Fox</p>
   </div>
   <div class="card" id="paused" hidden><h2>Paused</h2><p>The water waits until you're ready.</p><button class="go" id="resume">Keep going</button></div>
   <div class="card" id="over" hidden>
     <h2 id="ot">The hardwood is soaked</h2>
     <dl><div><dt>Score</dt><dd id="os"></dd></div><div><dt>Gallons</dt><dd id="og"></dd></div><div><dt>Bands cleared</dt><dd id="ob"></dd></div></dl>
-    <button class="go" id="again">Go again</button><p class="co" id="best2"></p>
+    <form id="nf" autocomplete="off"><label for="nm">Top 10 score. Enter your name</label><div><input id="nm" maxlength="14" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Save</button></div></form>
+    <button class="go" id="again">Go again</button>
+    <ol class="lb" id="lb2"></ol>
+    <p class="co" id="best2"></p>
   </div>
+  <div class="card" id="board" hidden><h2>Leaderboard</h2><ol class="lb" id="lb1"></ol><button class="go" id="lbback">Back</button><p class="co">Top 10 scores on this device</p></div>
   <div id="load">Rolling out the carpet</div>
 </div>
 <script src="assets.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body></html>
